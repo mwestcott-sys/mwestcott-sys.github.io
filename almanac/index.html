@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casting Almanac</title>
+<meta name="description" content="Moon phase, planetary weekday and Wheel of the Year timing for ritual workings.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Almanac">
+<meta name="theme-color" content="#ECEFF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1220" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Spectral:wght@300;400;600&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<style>
+/* Layout: one column on a phone. Date and working controls, then a reading panel (moon, weekday, season) beside the wheel,
+   then the strongest days and a month grid. Hairline rules and mono labels, like an ephemeris page. */
+:root {
+  --bg: #ECEFF4; --surface: #F7F8FB; --ink: #16202E; --ink2: #47536A; --line: #C9D0DC;
+  --accent: #33468F; --accent-ink: #FFFFFF; --grow: #B87F12; --wane: #4F6283;
+  --moon-dark: #243050; --moon-lit: #FBF6E2; --moon-rim: #8D98B5; --tint: 48%;
+  --sky-top: #D3DAEE; --star: #33468F; --star-op: .45; --ring-op: .16; --branch: #16202E; --branch-op: .16; --glow: #5A6FBF;
+  --f-display: 'Spectral', Georgia, serif;
+  --f-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1220; --surface: #141B2E; --ink: #E7EBF4; --ink2: #9CA8C0; --line: #28324B;
+    --accent: #8EA2F2; --accent-ink: #0C1220; --grow: #E3B04B; --wane: #8496BC;
+    --moon-dark: #1A2340; --moon-lit: #F6F0D6; --moon-rim: #4C5A82; --tint: 38%; color-scheme: dark;
+    --sky-top: #18204A; --star: #F6F0D6; --star-op: 1; --ring-op: .22; --branch: #8EA2F2; --branch-op: .28; --glow: #AEBBF2;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1220; --surface: #141B2E; --ink: #E7EBF4; --ink2: #9CA8C0; --line: #28324B;
+  --accent: #8EA2F2; --accent-ink: #0C1220; --grow: #E3B04B; --wane: #8496BC;
+  --moon-dark: #1A2340; --moon-lit: #F6F0D6; --moon-rim: #4C5A82; --tint: 38%; color-scheme: dark;
+  --sky-top: #18204A; --star: #F6F0D6; --star-op: 1; --ring-op: .22; --branch: #8EA2F2; --branch-op: .28; --glow: #AEBBF2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); background-image: linear-gradient(180deg, var(--sky-top) 0, var(--bg) 70vh); background-repeat: no-repeat; color: var(--ink); font: 16px/1.5 var(--f-body); -webkit-text-size-adjust: 100%; font-variant-emoji: text; }
+.wrap {
+  max-width: 800px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 56px; display: flex; flex-direction: column; gap: 34px; position: relative; z-index: 1;
+}
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sky svg { display: block; width: 100%; height: 100%; }
+.sky .stars { opacity: var(--star-op); }
+.star { fill: var(--star); }
+.cline { fill: none; stroke: var(--star); stroke-width: .7; opacity: .35; }
+.ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: var(--ring-op); }
+.ring-t { fill: none; stroke: var(--accent); stroke-width: 1; opacity: var(--ring-op); }
+.twig { fill: none; stroke: var(--branch); stroke-linecap: round; opacity: var(--branch-op); }
+.top { position: relative; }
+.hmoon { position: absolute; top: -14px; right: -14px; width: 112px; height: 112px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 420s linear infinite; }
+  .tw { animation: tw 4s ease-in-out infinite alternate; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes tw { from { opacity: .2; } to { opacity: 1; } }
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.label { font: 500 11px/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+
+.top h1 { font: 300 clamp(36px, 9vw, 52px)/1.02 var(--f-display); letter-spacing: -.015em; margin: 8px 0 12px; text-wrap: balance; }
+.top .lede { margin: 0; max-width: 58ch; color: var(--ink2); }
+
+.controls { display: flex; flex-direction: column; gap: 20px; }
+.datebar { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 3px; font: inherit; cursor: pointer; }
+.btn:hover { border-color: var(--ink2); }
+.datebar input[type=date] { flex: 1 1 150px; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 3px; font: 500 15px var(--f-mono); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 9px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+.chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tradition { margin: 12px 0 0; color: var(--ink2); font-size: 14.5px; max-width: 62ch; }
+
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+@media (min-width: 700px) { .duo { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; } }
+.reading { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 12px; }
+.rd-top { display: flex; gap: 18px; align-items: center; }
+.moonbig { flex: 0 0 auto; width: 104px; height: 104px; }
+.moonbig svg { display: block; width: 100%; height: 100%; }
+.phase { font: 300 clamp(28px, 7vw, 36px)/1.05 var(--f-display); margin: 6px 0; text-wrap: balance; }
+.meta { margin: 0; color: var(--ink2); font-size: 14px; }
+.scoreline { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+.score-num { font: 300 60px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.score-num small { font: 400 14px var(--f-mono); color: var(--ink2); margin-left: 4px; }
+.score-word { display: flex; flex-direction: column; line-height: 1.25; }
+.score-word strong { font: 600 19px var(--f-display); }
+.score-word span { color: var(--ink2); font-size: 14px; }
+.layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 15px; }
+.layer-head { display: flex; justify-content: space-between; align-items: baseline; }
+.pts { font: 500 13px var(--f-mono); font-variant-numeric: tabular-nums; }
+.meter { height: 6px; background: var(--line); border-radius: 1px; margin: 7px 0; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); }
+.layer p { margin: 0; font-size: 14.5px; }
+
+.wheel { margin: 0; }
+.wheel svg { display: block; width: 100%; height: auto; max-width: 440px; margin: 0 auto; }
+.arc { fill: none; stroke-width: 9; }
+.arc.grow { stroke: var(--grow); }
+.arc.wane { stroke: var(--wane); }
+.spoke { stroke: var(--line); stroke-width: 1; }
+.n-solar { fill: var(--ink); }
+.n-quarter { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.w-name { font: 400 12.5px var(--f-body); fill: var(--ink); }
+.w-name.hot { font-weight: 700; }
+.w-date { font: 400 10.5px var(--f-mono); fill: var(--ink2); }
+.w-mode { font: 500 9.5px var(--f-mono); letter-spacing: .14em; fill: var(--ink2); text-transform: uppercase; }
+.w-rel { font: 400 12.5px var(--f-body); fill: var(--ink2); }
+.w-center { font: 300 21px var(--f-display); fill: var(--ink); }
+.halo { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.m-dark { fill: var(--moon-dark); stroke: var(--moon-rim); stroke-width: 1; }
+.m-lit { fill: var(--moon-lit); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink2); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 18px; height: 6px; display: inline-block; }
+.sw.grow { background: var(--grow); } .sw.wane { background: var(--wane); }
+
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.sec-head h2 { font: 600 24px/1.1 var(--f-display); margin: 0; }
+.best-list { list-style: none; margin: 0; padding: 0; }
+.best-btn { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; padding: 13px 4px 13px 12px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.best-btn:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.best-btn[aria-current="true"] { box-shadow: inset 3px 0 0 var(--ink); }
+.best-btn svg { display: block; }
+.b-date { font-weight: 700; display: block; }
+.b-sub { display: block; font-size: 13.5px; color: var(--ink2); }
+.b-score { font: 300 32px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+
+.hi-ctl { margin: 14px 0 8px; }
+.mhead { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 10px; }
+.mhead h2 { font: 600 24px/1.1 var(--f-display); margin: 0; flex: 1; min-width: 0; }
+.dow, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.dow span { text-align: center; font: 500 11px var(--f-mono); color: var(--ink2); padding: 4px 0 6px; }
+.cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 68px; padding: 5px 0 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); background: color-mix(in srgb, var(--accent) calc(var(--s) * var(--tint)), var(--surface)); color: var(--ink); font: inherit; cursor: pointer; }
+.cell:hover { border-color: var(--ink2); }
+.cell.sel { box-shadow: inset 0 0 0 2px var(--ink); }
+.cell .dn { font: 500 11px var(--f-mono); }
+.cell.today .dn { text-decoration: underline; text-underline-offset: 3px; }
+.cell .sc { font: 500 10.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.cell .fdot { position: absolute; top: 5px; left: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--moon-lit); box-shadow: 0 0 0 1px var(--moon-rim); }
+.cell.full svg { filter: drop-shadow(0 0 4px var(--glow)); }
+.cell .ndot { position: absolute; top: 5px; left: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--moon-dark); box-shadow: 0 0 0 1px var(--ink2); }
+.cell.newm .m-dark { stroke: var(--ink2); stroke-width: 1.8; }
+.full-line { color: var(--ink); font-weight: 700; margin-top: 12px; }
+.cell .dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--grow); }
+.cell svg { display: block; }
+.grid-note { margin: 10px 0 0; font-size: 13px; color: var(--ink2); }
+.hrs-sun { margin: 12px 0 4px; }
+.hr-top { list-style: none; margin: 0; padding: 0; }
+.hr-top li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 4px 13px 12px; border-bottom: 1px solid var(--line); }
+.hr-glyph { font: 400 28px/1 var(--f-body); text-align: center; color: var(--accent); }
+.hr-fit { font: 600 15px var(--f-display); }
+.hrs-lab { margin: 18px 0 8px; }
+.hgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.hcell { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 6px 0 5px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); background: color-mix(in srgb, var(--accent) calc(var(--s) * var(--tint)), var(--surface)); }
+.hcell .g { font-size: 17px; line-height: 1.15; }
+.hcell .t { font: 500 10.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.hcell.best { box-shadow: inset 0 0 0 2px var(--ink); }
+.hcell.now { border-color: var(--grow); border-width: 2px; }
+.loc { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+.loc summary { cursor: pointer; font: 600 15px var(--f-display); }
+.loc-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.loc-row label { display: flex; flex-direction: column; gap: 5px; flex: 1 1 130px; min-width: 0; }
+.loc-row input { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 3px; font: 500 15px var(--f-mono); }
+
+.method { border-top: 1px solid var(--line); padding-top: 16px; }
+.method summary { cursor: pointer; font: 600 17px var(--f-display); }
+.method div { margin-top: 12px; max-width: 64ch; color: var(--ink2); font-size: 14.5px; }
+.method p { margin: 0 0 10px; }
+.method ul { margin: 0 0 10px; padding-left: 18px; }
+@media (prefers-reduced-motion: no-preference) { .meter i { transition: width .25s ease; } }
+</style>
+
+<div class="sky" id="sky" aria-hidden="true"></div>
+<main class="wrap">
+  <noscript><p style="margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)">This almanac needs JavaScript to run. Open it in a web browser such as Safari or Chrome. A file preview in Messages, Mail or Files usually cannot run it.</p></noscript>
+  <header class="top">
+    <svg class="hmoon" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="hglow"><stop offset="0.25" style="stop-color:var(--glow);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#hglow)"/><g id="hmoon-g"></g></svg>
+    <span class="label">Moon · Weekday · Wheel</span>
+    <h1>Casting Almanac</h1>
+    <p class="lede">Pick a working and a date. The page layers the moon's phase, the planetary day and the season of the Wheel of the Year, ranks the next 30 days, and shows the best planetary hours for the date you pick.</p>
+  </header>
+
+  <section class="controls" aria-label="Date and working">
+    <div class="datebar">
+      <button class="btn" id="prev" type="button" aria-label="Previous day">&lsaquo;</button>
+      <input id="date" type="date" aria-label="Date">
+      <button class="btn" id="next" type="button" aria-label="Next day">&rsaquo;</button>
+      <button class="btn" id="today" type="button">Today</button>
+    </div>
+    <fieldset>
+      <legend class="label">Working</legend>
+      <div class="chips" id="chips"></div>
+      <p class="tradition" id="tradition"></p>
+    </fieldset>
+    <fieldset>
+      <legend class="label">Hemisphere</legend>
+      <div class="chips">
+        <label class="chip"><input id="hemi-n" type="radio" name="hemi" value="N" checked><span>Northern</span></label>
+        <label class="chip"><input id="hemi-s" type="radio" name="hemi" value="S"><span>Southern</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <div class="duo">
+    <article class="reading" id="reading" aria-live="polite"></article>
+    <figure class="wheel" id="wheel"></figure>
+  </div>
+
+  <section aria-labelledby="hours-h">
+    <div class="sec-head"><h2 id="hours-h">Best hours</h2><span class="label" id="hours-range"></span></div>
+    <p class="grid-note hrs-sun" id="hours-sun"></p>
+    <ol class="hr-top" id="hours-top"></ol>
+    <p class="label hrs-lab">Daylight hours</p>
+    <div class="hgrid" id="hours-day"></div>
+    <p class="label hrs-lab">Night hours</p>
+    <div class="hgrid" id="hours-night"></div>
+    <p class="grid-note" id="hours-note"></p>
+    <details class="loc">
+      <summary>Location for sunrise and sunset</summary>
+      <div class="loc-row">
+        <label><span class="label">Latitude</span><input id="lat" type="text" autocomplete="off" autocapitalize="off"></label>
+        <label><span class="label">Longitude</span><input id="lon" type="text" autocomplete="off" autocapitalize="off"></label>
+      </div>
+      <p class="grid-note" id="loc-note"></p>
+    </details>
+  </section>
+
+  <section aria-labelledby="best-h">
+    <div class="sec-head"><h2 id="best-h">Strongest days</h2><span class="label" id="best-range"></span></div>
+    <ol class="best-list" id="best"></ol>
+  </section>
+
+  <section aria-labelledby="hi-h">
+    <div class="sec-head"><h2 id="hi-h">Next days above <span id="hi-t">90</span></h2><span class="label" id="hi-range"></span></div>
+    <fieldset class="hi-ctl">
+      <legend class="label">Score above</legend>
+      <div class="chips" id="hi-chips">
+        <label class="chip"><input id="th-90" type="radio" name="thresh" value="90" checked><span>90</span></label>
+        <label class="chip"><input id="th-85" type="radio" name="thresh" value="85"><span>85</span></label>
+        <label class="chip"><input id="th-80" type="radio" name="thresh" value="80"><span>80</span></label>
+        <label class="chip"><input id="th-75" type="radio" name="thresh" value="75"><span>75</span></label>
+      </div>
+    </fieldset>
+    <ol class="best-list" id="hi-list"></ol>
+    <p class="grid-note" id="hi-note"></p>
+  </section>
+
+  <section aria-labelledby="month-h">
+    <div class="mhead">
+      <h2 id="month-h"></h2>
+      <button class="btn" id="mprev" type="button" aria-label="Previous month">&lsaquo;</button>
+      <button class="btn" id="mnext" type="button" aria-label="Next month">&rsaquo;</button>
+    </div>
+    <div class="dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div class="grid" id="grid"></div>
+    <p class="grid-note full-line" id="grid-full"></p>
+    <p class="grid-note" id="grid-note"></p>
+  </section>
+
+  <details class="method">
+    <summary>How the score is built</summary>
+    <div>
+      <p>Each date gets up to 100 points for how closely it matches the traditional correspondences for the working you chose.</p>
+      <ul>
+        <li><b>Moon, 40 points.</b> How close the phase is to the ones tradition favors for that working.</li>
+        <li><b>Weekday, 30 points.</b> Each day belongs to a classical planet, and each planet carries a theme.</li>
+        <li><b>Season, 30 points.</b> Up to 20 for being within 10 days of a sabbat that suits the working, peaking on the day itself. Up to 10 for being in the growing or the waning half of the wheel when the working calls for one.</li>
+      </ul>
+      <p>The score measures agreement with a set of traditional associations. It says nothing about whether timing changes an outcome, and I know of no evidence that it does. Use it to choose a date and to give a working a fixed point on the calendar.</p>
+      <p>Traditions disagree, so treat the weights as one reasonable reading and not as rules. Phase times follow Jean Meeus's algorithms and land within a few minutes of published tables. Each day's phase is taken at local noon. Weekdays follow the calendar day, although traditional planetary days begin at sunrise. Sabbat dates use the astronomical solstices and equinoxes for your time zone and fixed traditional dates for the cross-quarter days, and many groups keep the eve instead. The Southern setting moves each sabbat six months and mirrors the moon.</p>
+      <p>Best hours are separate from the score. Each day is split into twelve daylight hours from sunrise to sunset and twelve night hours from sunset to the next sunrise, so the hours are not an hour long and they change with the seasons. The first daylight hour belongs to the planet of the weekday, and the rest follow the Chaldean order: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon. An hour suits a working by the weight the working gives that planet's weekday, so Moon hours suit divination and Saturn hours suit banishing. Sunrise and sunset are worked out for the latitude and longitude you set and agree with an independent calculation to about a minute.</p>
+    </div>
+  </details>
+</main>
+
+<script>
+// Casting Almanac core: astronomy (Meeus), Wheel of the Year dates, and scoring.
+// Plain functions so the same file runs under Node tests and inline in the page.
+
+const MS_DAY = 864e5;
+const SYNODIC = 29.530588861;
+const DELTA_T = 69 / 86400; // TT minus UT in days, close enough near 2026
+const sinD = (d) => Math.sin((d * Math.PI) / 180);
+const cosD = (d) => Math.cos((d * Math.PI) / 180);
+const jdToMs = (jd) => (jd - 2440587.5) * MS_DAY;
+const msToJd = (ms) => ms / MS_DAY + 2440587.5;
+
+/* ---------- local calendar helpers (a "day number" is a local calendar date) ---------- */
+function dayNumOfDate(d) {
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_DAY);
+}
+function dateOfDayNum(n) {
+  const u = new Date(n * MS_DAY);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+}
+const dayNumOfMs = (ms) => dayNumOfDate(new Date(ms));
+
+/* ---------- lunar phases (Meeus, Astronomical Algorithms ch. 49) ---------- */
+const _phaseCache = new Map();
+// k is a multiple of 0.25: .0 new, .25 first quarter, .5 full, .75 last quarter
+function phaseMs(k) {
+  if (_phaseCache.has(k)) return _phaseCache.get(k);
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+  let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4;
+  const E = 1 - 0.002516 * T - 0.0000074 * T2, E2 = E * E;
+  const M = 2.5534 + 29.1053567 * k - 0.0000014 * T2 - 0.00000011 * T3;
+  const Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4;
+  const F = 160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4;
+  const O = 124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3;
+  const q = Math.round((k - Math.floor(k)) * 4) % 4;
+  let c;
+  if (q === 0) {
+    c = -0.4072 * sinD(Mp) + 0.17241 * E * sinD(M) + 0.01608 * sinD(2 * Mp) + 0.01039 * sinD(2 * F)
+      + 0.00739 * E * sinD(Mp - M) - 0.00514 * E * sinD(Mp + M) + 0.00208 * E2 * sinD(2 * M)
+      - 0.00111 * sinD(Mp - 2 * F) - 0.00057 * sinD(Mp + 2 * F) + 0.00056 * E * sinD(2 * Mp + M)
+      - 0.00042 * sinD(3 * Mp) + 0.00042 * E * sinD(M + 2 * F) + 0.00038 * E * sinD(M - 2 * F)
+      - 0.00024 * E * sinD(2 * Mp - M) - 0.00017 * sinD(O);
+  } else if (q === 2) {
+    c = -0.40614 * sinD(Mp) + 0.17302 * E * sinD(M) + 0.01614 * sinD(2 * Mp) + 0.01043 * sinD(2 * F)
+      + 0.00734 * E * sinD(Mp - M) - 0.00515 * E * sinD(Mp + M) + 0.00209 * E2 * sinD(2 * M)
+      - 0.00111 * sinD(Mp - 2 * F) - 0.00057 * sinD(Mp + 2 * F) + 0.00056 * E * sinD(2 * Mp + M)
+      - 0.00042 * sinD(3 * Mp) + 0.00042 * E * sinD(M + 2 * F) + 0.00038 * E * sinD(M - 2 * F)
+      - 0.00024 * E * sinD(2 * Mp - M) - 0.00017 * sinD(O);
+  } else {
+    c = -0.62801 * sinD(Mp) + 0.17172 * E * sinD(M) - 0.01183 * E * sinD(Mp + M) + 0.00862 * sinD(2 * Mp)
+      + 0.00804 * sinD(2 * F) + 0.00454 * E * sinD(Mp - M) + 0.00204 * E2 * sinD(2 * M)
+      - 0.0018 * sinD(Mp - 2 * F) - 0.0007 * sinD(Mp + 2 * F) - 0.0004 * sinD(3 * Mp)
+      - 0.00034 * E * sinD(2 * Mp - M) + 0.00032 * E * sinD(M + 2 * F) + 0.00032 * E * sinD(M - 2 * F)
+      - 0.00028 * E2 * sinD(Mp + 2 * M) + 0.00027 * E * sinD(2 * Mp + M) - 0.00017 * sinD(O);
+    const W = 0.00306 - 0.00038 * E * cosD(M) + 0.00026 * cosD(Mp) - 0.00002 * cosD(Mp - M)
+      + 0.00002 * cosD(Mp + M) + 0.00002 * cosD(2 * F);
+    c += q === 1 ? W : -W;
+  }
+  const planetary = [
+    [299.77 + 0.107408 * k - 0.009173 * T2, 0.000325], [251.88 + 0.016321 * k, 0.000165],
+    [251.83 + 26.651886 * k, 0.000164], [349.42 + 36.412478 * k, 0.000126],
+    [84.66 + 18.206239 * k, 0.00011], [141.74 + 53.303771 * k, 0.000062],
+    [207.14 + 2.453732 * k, 0.00006], [154.84 + 7.30686 * k, 0.000056],
+    [34.52 + 27.261239 * k, 0.000047], [207.19 + 0.121824 * k, 0.000042],
+    [291.34 + 1.844379 * k, 0.00004], [161.72 + 24.198154 * k, 0.000037],
+    [239.56 + 25.513099 * k, 0.000035], [331.55 + 3.592518 * k, 0.000023],
+  ];
+  let add = 0;
+  for (const [a, w] of planetary) add += w * sinD(a);
+  const ms = jdToMs(jde + c + add - DELTA_T);
+  _phaseCache.set(k, ms);
+  return ms;
+}
+
+const kBase = (ms) => Math.floor((msToJd(ms) - 2451550.09766) / SYNODIC);
+
+// phase position 0..1 (0 new, .25 first quarter, .5 full, .75 last quarter), interpolated between true quarters
+function phaseFraction(ms) {
+  const k0 = kBase(ms);
+  const evs = [];
+  for (let k = k0 - 1; k <= k0 + 2; k += 0.25) evs.push({ k, ms: phaseMs(k) });
+  let i = 0;
+  while (i < evs.length - 2 && evs[i + 1].ms <= ms) i++;
+  const a = evs[i], b = evs[i + 1];
+  const kk = a.k + ((ms - a.ms) / (b.ms - a.ms)) * 0.25;
+  return ((kk % 1) + 1) % 1;
+}
+
+const EVENT_NAMES = ["New Moon", "First Quarter", "Full Moon", "Last Quarter"];
+
+function eventsBetween(a, b) {
+  const out = [];
+  const k0 = kBase(a) - 1;
+  for (let k = k0; k <= k0 + 4; k += 0.25) {
+    const ms = phaseMs(k);
+    if (ms >= a && ms < b) out.push({ ms, type: Math.round((k - Math.floor(k)) * 4) % 4 });
+  }
+  return out;
+}
+
+function nextEventAfter(ms) {
+  const k0 = kBase(ms) - 1;
+  for (let k = k0; k <= k0 + 4; k += 0.25) {
+    const t = phaseMs(k);
+    if (t > ms) return { ms: t, type: Math.round((k - Math.floor(k)) * 4) % 4 };
+  }
+  return null;
+}
+
+function rangeName(f) {
+  if (f < 0.25) return "Waxing Crescent";
+  if (f < 0.5) return "Waxing Gibbous";
+  if (f < 0.75) return "Waning Gibbous";
+  return "Waning Crescent";
+}
+
+const _moonDayCache = new Map();
+function moonForDay(dn) {
+  if (_moonDayCache.has(dn)) return _moonDayCache.get(dn);
+  const d = dateOfDayNum(dn);
+  const y = d.getFullYear(), m = d.getMonth(), dd = d.getDate();
+  const noon = new Date(y, m, dd, 12).getTime();
+  const f = phaseFraction(noon);
+  const ev = eventsBetween(new Date(y, m, dd).getTime(), new Date(y, m, dd + 1).getTime())[0] || null;
+  const nxt = nextEventAfter(noon);
+  const out = {
+    f,
+    illum: (1 - Math.cos(2 * Math.PI * f)) / 2,
+    event: ev,
+    name: ev ? EVENT_NAMES[ev.type] : rangeName(f),
+    next: nxt ? { ms: nxt.ms, name: EVENT_NAMES[nxt.type] } : null,
+  };
+  _moonDayCache.set(dn, out);
+  return out;
+}
+
+/* ---------- solstices and equinoxes (Meeus ch. 27) ---------- */
+const SOL_A = [485, 203, 199, 182, 156, 136, 77, 74, 70, 58, 52, 50, 45, 44, 29, 18, 17, 16, 14, 12, 12, 12, 9, 8];
+const SOL_B = [324.96, 337.23, 342.08, 27.85, 73.14, 171.52, 222.54, 296.72, 243.58, 119.81, 297.17, 21.02, 247.54, 325.15, 60.93, 155.12, 288.79, 198.04, 199.76, 95.39, 287.11, 320.81, 227.73, 15.45];
+const SOL_C = [1934.136, 32964.467, 20.186, 445267.112, 45036.886, 22518.443, 65928.934, 3034.906, 9037.513, 33718.147, 150.678, 2281.226, 29929.562, 31555.956, 4443.417, 67555.328, 4562.452, 62894.029, 31436.921, 14577.848, 31931.756, 34777.259, 1222.114, 16859.074];
+
+// i: 0 March equinox, 1 June solstice, 2 September equinox, 3 December solstice
+function solarMs(year, i) {
+  const Y = (year - 2000) / 1000, Y2 = Y * Y, Y3 = Y2 * Y, Y4 = Y3 * Y;
+  const j0 = [
+    2451623.80984 + 365242.37404 * Y + 0.05169 * Y2 - 0.00411 * Y3 - 0.00057 * Y4,
+    2451716.56767 + 365241.62603 * Y + 0.00325 * Y2 + 0.00888 * Y3 - 0.0003 * Y4,
+    2451810.21715 + 365242.01767 * Y - 0.11575 * Y2 + 0.00337 * Y3 + 0.00078 * Y4,
+    2451900.05952 + 365242.74049 * Y - 0.06223 * Y2 - 0.00823 * Y3 + 0.00032 * Y4,
+  ][i];
+  const T = (j0 - 2451545.0) / 36525;
+  const W = 35999.373 * T - 2.47;
+  const dl = 1 + 0.0334 * cosD(W) + 0.0007 * cosD(2 * W);
+  let S = 0;
+  for (let n = 0; n < 24; n++) S += SOL_A[n] * cosD(SOL_B[n] + SOL_C[n] * T);
+  return jdToMs(j0 + (0.00001 * S) / dl - DELTA_T);
+}
+
+/* ---------- Wheel of the Year ---------- */
+// Order around the wheel, starting at Samhain. Time order is the same in both hemispheres.
+const SABBATS = [
+  { key: "samhain", name: "Samhain", solar: false },
+  { key: "yule", name: "Yule", solar: true },
+  { key: "imbolc", name: "Imbolc", solar: false },
+  { key: "ostara", name: "Ostara", solar: true },
+  { key: "beltane", name: "Beltane", solar: false },
+  { key: "litha", name: "Litha", solar: true },
+  { key: "lughnasadh", name: "Lughnasadh", solar: false },
+  { key: "mabon", name: "Mabon", solar: true },
+];
+// A number is a solar term (see solarMs). A pair is [month0, day] for a fixed cross-quarter date.
+const PLACE = {
+  N: { samhain: [9, 31], yule: 3, imbolc: [1, 1], ostara: 0, beltane: [4, 1], litha: 1, lughnasadh: [7, 1], mabon: 2 },
+  S: { samhain: [3, 30], yule: 1, imbolc: [7, 1], ostara: 2, beltane: [9, 31], litha: 3, lughnasadh: [1, 1], mabon: 0 },
+};
+
+const _sabCache = new Map();
+function sabbatList(hemi, year) {
+  const id = hemi + year;
+  if (_sabCache.has(id)) return _sabCache.get(id);
+  const list = [];
+  for (let y = year - 1; y <= year + 1; y++) {
+    SABBATS.forEach((s, idx) => {
+      const where = PLACE[hemi][s.key];
+      const day = Array.isArray(where)
+        ? Math.round(Date.UTC(y, where[0], where[1]) / MS_DAY)
+        : dayNumOfMs(solarMs(y, where));
+      list.push({ idx, key: s.key, name: s.name, solar: s.solar, day });
+    });
+  }
+  list.sort((a, b) => a.day - b.day);
+  _sabCache.set(id, list);
+  return list;
+}
+
+function sabbatContext(dn, hemi) {
+  const list = sabbatList(hemi, dateOfDayNum(dn).getFullYear());
+  let pi = 0;
+  while (pi < list.length - 2 && list[pi + 1].day <= dn) pi++;
+  const prev = list[pi], next = list[pi + 1];
+  const frac = (dn - prev.day) / (next.day - prev.day);
+  const perIdx = [];
+  for (const e of list) {
+    if (!perIdx[e.idx] || Math.abs(e.day - dn) < Math.abs(perIdx[e.idx].day - dn)) perIdx[e.idx] = e;
+  }
+  return {
+    prev, next, frac,
+    angle: (prev.idx + frac) * 45,
+    growing: prev.idx >= 1 && prev.idx <= 4, // Yule through the day before Litha
+    onDay: list.find((e) => e.day === dn) || null,
+    near: list.filter((e) => Math.abs(e.day - dn) <= 10),
+    perIdx,
+  };
+}
+
+/* ---------- correspondences and scoring ---------- */
+const WEEKDAYS = [
+  { name: "Sunday", planet: "the Sun", glyph: "☉︎", theme: "vitality, success, healing" },
+  { name: "Monday", planet: "the Moon", glyph: "☽︎", theme: "intuition, dreams, cleansing" },
+  { name: "Tuesday", planet: "Mars", glyph: "♂︎", theme: "courage, protection, conflict" },
+  { name: "Wednesday", planet: "Mercury", glyph: "☿︎", theme: "communication, study, divination" },
+  { name: "Thursday", planet: "Jupiter", glyph: "♃︎", theme: "luck, prosperity, growth" },
+  { name: "Friday", planet: "Venus", glyph: "♀︎", theme: "love, beauty, harmony" },
+  { name: "Saturday", planet: "Saturn", glyph: "♄︎", theme: "boundaries, binding, endings" },
+];
+
+// moon: [phase center 0..1, width, weight]. days: weight for Sun..Sat. sab: weight per sabbat.
+// half: which half of the wheel suits it. 'waxing' = growing light (Yule to Litha), 'waning' = Litha to Yule.
+const PURPOSES = [
+  { id: "protection", name: "Protection", half: "any",
+    moon: [[0.5, 0.13, 1], [0, 0.09, 0.85]],
+    days: [0.6, 0.25, 1, 0.25, 0.4, 0.15, 1],
+    sab: { samhain: 1, mabon: 0.8, litha: 0.6, yule: 0.5, imbolc: 0.3 },
+    note: "a full or dark moon, Tuesday or Saturday, and Samhain or Mabon" },
+  { id: "prosperity", name: "Prosperity", half: "waxing",
+    moon: [[0.33, 0.16, 1], [0.5, 0.1, 0.9]],
+    days: [0.7, 0.2, 0.2, 0.35, 1, 0.6, 0.1],
+    sab: { lughnasadh: 1, mabon: 0.9, beltane: 0.7, litha: 0.4 },
+    note: "a waxing moon, Thursday, and Lughnasadh, Mabon or Beltane" },
+  { id: "love", name: "Love", half: "waxing",
+    moon: [[0.38, 0.15, 1], [0.5, 0.09, 0.9]],
+    days: [0.4, 0.5, 0.15, 0.2, 0.25, 1, 0.1],
+    sab: { beltane: 1, litha: 0.7, ostara: 0.6, imbolc: 0.35 },
+    note: "a waxing to full moon, Friday, and Beltane or Litha" },
+  { id: "banishing", name: "Banishing", half: "waning",
+    moon: [[0.8, 0.13, 1], [0.97, 0.08, 0.9]],
+    days: [0.1, 0.25, 0.8, 0.2, 0.1, 0.1, 1],
+    sab: { samhain: 1, imbolc: 0.5, mabon: 0.45 },
+    note: "a waning or dark moon, Saturday or Tuesday, and Samhain" },
+  { id: "divination", name: "Divination", half: "any",
+    moon: [[0.5, 0.1, 1], [0, 0.08, 0.8]],
+    days: [0.3, 1, 0.2, 0.75, 0.2, 0.3, 0.5],
+    sab: { samhain: 1, yule: 0.7, imbolc: 0.5, litha: 0.4, beltane: 0.3 },
+    note: "a full or dark moon, Monday or Wednesday, and Samhain or Yule" },
+  { id: "cleansing", name: "Cleansing", half: "waning",
+    moon: [[0.85, 0.14, 1], [0.7, 0.1, 0.7]],
+    days: [0.55, 1, 0.3, 0.35, 0.2, 0.3, 0.6],
+    sab: { imbolc: 1, ostara: 0.8, samhain: 0.5, litha: 0.3 },
+    note: "a waning moon, Monday, and Imbolc or Ostara" },
+  { id: "beginnings", name: "New beginnings", half: "waxing",
+    moon: [[0.03, 0.07, 1], [0.15, 0.1, 0.8]],
+    days: [1, 0.65, 0.35, 0.55, 0.4, 0.3, 0.1],
+    sab: { yule: 1, ostara: 0.9, imbolc: 0.8, samhain: 0.6 },
+    note: "a new or early waxing moon, Sunday, and Yule, Ostara or Imbolc" },
+  { id: "strength", name: "Strength", half: "waxing",
+    moon: [[0.5, 0.1, 1], [0.35, 0.12, 0.7]],
+    days: [1, 0.2, 0.8, 0.3, 0.8, 0.2, 0.15],
+    sab: { litha: 1, lughnasadh: 0.8, beltane: 0.6, ostara: 0.3 },
+    note: "a waxing to full moon, Sunday, Tuesday or Thursday, and Litha or Lughnasadh" },
+  { id: "healing", name: "Healing", half: "waxing",
+    moon: [[0.4, 0.15, 1], [0.5, 0.1, 0.95], [0.85, 0.1, 0.5]],
+    days: [1, 0.6, 0.2, 0.35, 0.5, 0.3, 0.25],
+    sab: { imbolc: 1, ostara: 0.7, litha: 0.7, yule: 0.5, beltane: 0.4, lughnasadh: 0.3, mabon: 0.3 },
+    note: "a waxing to full moon (a waning moon for releasing illness), Sunday or Monday, and Imbolc, Ostara or Litha",
+    caution: "Treat this as a complement to medical care, never a substitute for it." },
+];
+const PURPOSE_BY_ID = Object.fromEntries(PURPOSES.map((p) => [p.id, p]));
+
+const circDist = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+function moonFit(p, f) {
+  let best = 0;
+  for (const [c, w, wt] of p.moon) {
+    const r = circDist(f, c) / w;
+    best = Math.max(best, wt * Math.exp(-r * r));
+  }
+  return best;
+}
+const fitWord = (r) => (r >= 0.8 ? "Ideal" : r >= 0.55 ? "Good" : r >= 0.3 ? "Partial" : "Weak");
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+function scoreDay(dn, pid, hemi) {
+  const p = PURPOSE_BY_ID[pid];
+  const wd = dateOfDayNum(dn).getDay();
+  const mi = moonForDay(dn);
+  const sc = sabbatContext(dn, hemi);
+
+  const mFit = moonFit(p, mi.f);
+  const dFit = p.days[wd];
+  let sFit = 0, best = null;
+  for (const e of sc.near) {
+    const dist = Math.abs(e.day - dn);
+    const prox = dist <= 1 ? 1 : Math.max(0, 1 - (dist - 1) / 9);
+    const v = (p.sab[e.key] || 0) * prox;
+    if (v > sFit) { sFit = v; best = e; }
+  }
+  const halfFit = p.half === "any" ? 0.6 : (p.half === "waxing") === sc.growing ? 1 : 0.2;
+
+  const moonPts = Math.round(40 * mFit);
+  const dayPts = Math.round(30 * dFit);
+  const seasonPts = Math.round(20 * sFit + 10 * halfFit);
+  const total = moonPts + dayPts + seasonPts;
+
+  let rel;
+  if (best) {
+    const off = best.day - dn;
+    rel = off === 0 ? `${best.name} today` : off > 0 ? `${best.name} in ${plural(off, "day")}` : `${plural(-off, "day")} after ${best.name}`;
+  } else {
+    rel = sc.near.length ? "No sabbat within 10 days suits this working" : "No sabbat within 10 days";
+  }
+  const halfLabel = sc.growing ? "Growing light" : "Waning light";
+  const day = WEEKDAYS[wd];
+
+  return {
+    dn, total, mi, sc, day, best, rel, halfLabel,
+    word: total >= 80 ? "Prime" : total >= 65 ? "Strong" : total >= 45 ? "Fair" : "Low",
+    parts: {
+      moon: { pts: moonPts, max: 40, fit: mFit, text: `${mi.name}, ${Math.round(mi.illum * 100)}% lit. ${fitWord(mFit)} fit.` },
+      day: { pts: dayPts, max: 30, fit: dFit, text: `${day.name} belongs to ${day.planet}: ${day.theme}. ${fitWord(dFit)} fit.` },
+      season: { pts: seasonPts, max: 30, fit: (20 * sFit + 10 * halfFit) / 30, text: `${rel}. ${halfLabel}. ${fitWord((20 * sFit + 10 * halfFit) / 30)} fit.` },
+    },
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { phaseMs, solarMs, phaseFraction, moonForDay, sabbatContext, sabbatList, scoreDay, dayNumOfDate, dateOfDayNum, EVENT_NAMES, PURPOSES };
+}
+
+
+/* ---------- sunrise, sunset and planetary hours ---------- */
+// Chaldean order, slowest to fastest. wd is the weekday index (Sun=0) that the planet rules, so a working's
+// weekday weights double as its planet weights.
+const CHALDEAN = [
+  { name: "Saturn", glyph: "\u2644\uFE0E", wd: 6 },
+  { name: "Jupiter", glyph: "\u2643\uFE0E", wd: 4 },
+  { name: "Mars", glyph: "\u2642\uFE0E", wd: 2 },
+  { name: "Sun", glyph: "\u2609\uFE0E", wd: 0 },
+  { name: "Venus", glyph: "\u2640\uFE0E", wd: 5 },
+  { name: "Mercury", glyph: "\u263F\uFE0E", wd: 3 },
+  { name: "Moon", glyph: "\u263D\uFE0E", wd: 1 },
+];
+const DAY_RULER_START = [3, 6, 2, 5, 1, 4, 0]; // Chaldean index of the planet that rules each weekday, Sun..Sat
+
+// Sunrise equation. lat north positive, lon east positive. Returns UTC milliseconds, or null where the sun does not rise or set.
+function sunTimes(y, m0, d, lat, lon) {
+  const n = (Date.UTC(y, m0, d) - Date.UTC(2000, 0, 1)) / MS_DAY;
+  const Js = n - lon / 360;
+  const M = (357.5291 + 0.98560028 * Js) % 360;
+  const C = 1.9148 * sinD(M) + 0.02 * sinD(2 * M) + 0.0003 * sinD(3 * M);
+  const lam = (M + C + 180 + 102.9372) % 360;
+  const transit = 2451545 + Js + 0.0053 * sinD(M) - 0.0069 * sinD(2 * lam);
+  const sinDec = sinD(lam) * sinD(23.4397);
+  const cosDec = Math.sqrt(1 - sinDec * sinDec);
+  const cosW = (sinD(-0.833) - sinD(lat) * sinDec) / (cosD(lat) * cosDec);
+  if (!(cosW >= -1 && cosW <= 1)) return null;
+  const w = (Math.acos(cosW) * 180) / Math.PI;
+  return { rise: jdToMs(transit - w / 360), set: jdToMs(transit + w / 360) };
+}
+
+// Twelve day hours from sunrise to sunset, then twelve night hours from sunset to the next sunrise.
+// The first day hour belongs to the planet that rules the weekday, and the rest follow the Chaldean order.
+function planetaryHours(dn, lat, lon) {
+  const d = dateOfDayNum(dn), d2 = dateOfDayNum(dn + 1);
+  const a = sunTimes(d.getFullYear(), d.getMonth(), d.getDate(), lat, lon);
+  const b = sunTimes(d2.getFullYear(), d2.getMonth(), d2.getDate(), lat, lon);
+  if (!a || !b) return null;
+  const dayLen = (a.set - a.rise) / 12, nightLen = (b.rise - a.set) / 12;
+  const start = DAY_RULER_START[d.getDay()];
+  const hours = [];
+  for (let k = 0; k < 24; k++) {
+    const night = k >= 12;
+    const from = night ? a.set + (k - 12) * nightLen : a.rise + k * dayLen;
+    hours.push({ k, night, n: (k % 12) + 1, from, to: from + (night ? nightLen : dayLen), planet: CHALDEAN[(start + k) % 7] });
+  }
+  return { rise: a.rise, set: a.set, nextRise: b.rise, dayLen, nightLen, hours };
+}
+
+// Rate each hour for a working by the weight that working gives the hour's planet, and pick the three best.
+function rateHours(ph, pid) {
+  const p = PURPOSE_BY_ID[pid];
+  const rows = ph.hours.map((h) => ({ ...h, fit: p.days[h.planet.wd] }));
+  const top = rows.slice().sort((x, y) => y.fit - x.fit || x.k - y.k).slice(0, 3).sort((x, y) => x.k - y.k);
+  return { rows, top };
+}
+
+/* ---------- page ---------- */
+const fmtLong = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+const fmtShort = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+const fmtNoYear = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
+const fmtMD = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const fmtMonth = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
+const fmtEvent = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const fmtTime = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const $ = (s) => document.querySelector(s);
+const todayDn = () => dayNumOfDate(new Date());
+const monthStart = (dn) => { const d = dateOfDayNum(dn); return dayNumOfDate(new Date(d.getFullYear(), d.getMonth(), 1)); };
+const isoOf = (dn) => { const d = dateOfDayNum(dn); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+const state = { dn: todayDn(), purpose: "divination", hemi: "N", month: null, thresh: 90 };
+state.month = monthStart(state.dn);
+
+/* Moon drawing. f is 0..1 (0 new, .5 full). Lit side is the right for a northern viewer; flip for waning and for the south. */
+function moonParts(f, cx, cy, r, south) {
+  const waxing = f < 0.5;
+  const phi = 2 * Math.PI * (waxing ? f : 1 - f);
+  const cs = Math.cos(phi);
+  const rx = Math.max(Math.abs(cs) * r, 0.01).toFixed(2);
+  const sweep = cs > 0 ? 0 : 1;
+  const flip = waxing === !!south;
+  const d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx} ${r} 0 0 ${sweep} ${cx} ${cy - r} Z`;
+  const tf = flip ? ` transform="translate(${2 * cx} 0) scale(-1 1)"` : "";
+  return `<circle class="m-dark" cx="${cx}" cy="${cy}" r="${r}"/><path class="m-lit" d="${d}"${tf}/>`;
+}
+const moonSVG = (f, size, south) => `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${moonParts(f, size / 2, size / 2, size / 2 - 1.5, south)}</svg>`;
+
+function renderChips() {
+  $("#chips").innerHTML = PURPOSES.map((p) =>
+    `<label class="chip"><input id="w-${p.id}" type="radio" name="purpose" value="${p.id}"${p.id === state.purpose ? " checked" : ""}><span>${p.name}</span></label>`).join("");
+}
+
+function renderReading() {
+  const r = scoreDay(state.dn, state.purpose, state.hemi);
+  const p = PURPOSE_BY_ID[state.purpose];
+  const d = dateOfDayNum(state.dn);
+  const south = state.hemi === "S";
+  const mi = r.mi;
+  const eventLine = mi.event
+    ? `${mi.name} at ${fmtTime.format(mi.event.ms)}`
+    : `Next: ${mi.next.name}, ${fmtEvent.format(mi.next.ms)}`;
+  const layer = (label, part) => `
+    <li class="layer">
+      <div class="layer-head"><span class="label">${label}</span><span class="pts">${part.pts}/${part.max}</span></div>
+      <div class="meter" role="img" aria-label="${part.pts} of ${part.max}"><i style="width:${Math.round((part.pts / part.max) * 100)}%"></i></div>
+      <p>${part.text}</p>
+    </li>`;
+  $("#reading").innerHTML = `
+    <div class="rd-top">
+      <div class="moonbig">${moonSVG(mi.f, 104, south)}</div>
+      <div>
+        <span class="label">${(d.getFullYear() === new Date().getFullYear() ? fmtNoYear : fmtLong).format(d)}</span>
+        <h2 class="phase">${mi.name}</h2>
+        <p class="meta">${Math.round(mi.illum * 100)}% lit. ${eventLine}.</p>
+      </div>
+    </div>
+    <div class="scoreline">
+      <div class="score-num">${r.total}<small>/100</small></div>
+      <div class="score-word"><strong>${r.word}</strong><span>for ${p.name.toLowerCase()}</span></div>
+    </div>
+    <ul class="layers">
+      ${layer("Moon", r.parts.moon)}
+      ${layer(`Day ${r.day.glyph}`, r.parts.day)}
+      ${layer("Season", r.parts.season)}
+    </ul>`;
+  $("#tradition").textContent = `Tradition favors ${p.note}.${p.caution ? " " + p.caution : ""}`;
+}
+
+function renderWheel() {
+  const sc = sabbatContext(state.dn, state.hemi);
+  const mi = moonForDay(state.dn);
+  const south = state.hemi === "S";
+  const CX = 190, CY = 160, R = 96;
+  const pt = (deg, rr) => { const a = (deg * Math.PI) / 180; return [CX + rr * Math.sin(a), CY - rr * Math.cos(a)]; };
+  const f1 = (n) => n.toFixed(1);
+  const [gx0, gy0] = pt(45, R), [gx1, gy1] = pt(225, R);
+  let svg = `<svg viewBox="0 0 380 320" role="img" aria-label="Wheel of the Year with today's moon placed on the ring">`;
+  svg += `<path class="arc grow" d="M ${f1(gx0)} ${f1(gy0)} A ${R} ${R} 0 0 1 ${f1(gx1)} ${f1(gy1)}"/>`;
+  svg += `<path class="arc wane" d="M ${f1(gx1)} ${f1(gy1)} A ${R} ${R} 0 0 1 ${f1(gx0)} ${f1(gy0)}"/>`;
+  SABBATS.forEach((s, idx) => {
+    const th = idx * 45;
+    const [x, y] = pt(th, R), [lx, ly] = pt(th, R + 17);
+    const sn = Math.sin((th * Math.PI) / 180), cs = Math.cos((th * Math.PI) / 180);
+    const anchor = sn > 0.3 ? "start" : sn < -0.3 ? "end" : "middle";
+    const e = sc.perIdx[idx];
+    const hot = Math.abs(e.day - state.dn) <= 3;
+    const ny = cs > 0.9 ? ly - 14 : cs < -0.9 ? ly + 8 : ly - 1;
+    svg += `<circle class="${s.solar ? "n-solar" : "n-quarter"}" cx="${f1(x)}" cy="${f1(y)}" r="${s.solar ? 6.5 : 6}"/>`;
+    svg += `<text class="w-name${hot ? " hot" : ""}" x="${f1(lx)}" y="${f1(ny)}" text-anchor="${anchor}">${s.name}</text>`;
+    svg += `<text class="w-date" x="${f1(lx)}" y="${f1(ny + 12)}" text-anchor="${anchor}">${fmtMD.format(dateOfDayNum(e.day))}</text>`;
+  });
+  const [mx, my] = pt(sc.angle, R);
+  svg += `<circle class="halo" cx="${f1(mx)}" cy="${f1(my)}" r="17"/>${moonParts(mi.f, +f1(mx), +f1(my), 12, south)}`;
+  const prevD = state.dn - sc.prev.day, nextD = sc.next.day - state.dn;
+  let l1, l2;
+  if (prevD === 0) { l1 = "Sabbat day"; l2 = sc.prev.name; }
+  else if (prevD <= nextD) { l1 = `${plural(prevD, "day")} after`; l2 = sc.prev.name; }
+  else { l1 = `${plural(nextD, "day")} before`; l2 = sc.next.name; }
+  svg += `<text class="w-mode" x="${CX}" y="${CY - 16}" text-anchor="middle">${sc.growing ? "Growing light" : "Waning light"}</text>`;
+  svg += `<text class="w-rel" x="${CX}" y="${CY + 8}" text-anchor="middle">${l1}</text>`;
+  svg += `<text class="w-center" x="${CX}" y="${CY + 30}" text-anchor="middle">${l2}</text>`;
+  svg += `</svg>`;
+  $("#wheel").innerHTML = `${svg}
+    <figcaption>
+      <ul class="legend">
+        <li><span class="sw grow"></span>Growing light, Yule to Litha</li>
+        <li><span class="sw wane"></span>Waning light, Litha to Yule</li>
+      </ul>
+      <p class="grid-note">Filled dots are solstices and equinoxes. Open rings are the cross-quarter days. Samhain sits at the top, where the wheel begins.</p>
+    </figcaption>`;
+}
+
+function renderBest() {
+  const rows = [];
+  for (let i = 0; i < 30; i++) rows.push(scoreDay(state.dn + i, state.purpose, state.hemi));
+  rows.sort((a, b) => b.total - a.total || a.dn - b.dn);
+  const south = state.hemi === "S";
+  $("#best-range").textContent = `30 days from ${fmtShort.format(dateOfDayNum(state.dn))}`;
+  $("#best").innerHTML = rows.slice(0, 5).map((r) => `
+    <li><button class="best-btn" type="button" data-dn="${r.dn}"${r.dn === state.dn ? ' aria-current="true"' : ""}>
+      ${moonSVG(r.mi.f, 34, south)}
+      <span><span class="b-date">${fmtShort.format(dateOfDayNum(r.dn))}</span>
+      <span class="b-sub">${r.mi.name} · ${r.day.name} · ${r.rel}</span></span>
+      <span class="b-score">${r.total}</span>
+    </button></li>`).join("");
+}
+
+/* The next 3 days that score above the chosen threshold, searched up to a year ahead of the selected date. */
+const HI_DAYS = 366;
+function renderHigh() {
+  const t = state.thresh;
+  const p = PURPOSE_BY_ID[state.purpose];
+  const south = state.hemi === "S";
+  const thisYear = new Date().getFullYear();
+  const found = [];
+  let top = null;
+  for (let i = 0; i < HI_DAYS; i++) {
+    const r = scoreDay(state.dn + i, state.purpose, state.hemi);
+    if (!top || r.total > top.total) top = r;
+    if (r.total > t) { found.push(r); if (found.length === 3) break; }
+  }
+  const dateLabel = (dn) => { const d = dateOfDayNum(dn); return fmtShort.format(d) + (d.getFullYear() !== thisYear ? `, ${d.getFullYear()}` : ""); };
+  $("#hi-t").textContent = t;
+  $("#hi-range").textContent = `${p.name} · from ${fmtShort.format(dateOfDayNum(state.dn))}`;
+  $("#hi-list").innerHTML = found.map((r) => `
+    <li><button class="best-btn" type="button" data-dn="${r.dn}"${r.dn === state.dn ? ' aria-current="true"' : ""}>
+      ${moonSVG(r.mi.f, 34, south)}
+      <span><span class="b-date">${dateLabel(r.dn)}</span>
+      <span class="b-sub">${r.mi.name} · ${r.day.name} · ${r.rel}</span></span>
+      <span class="b-score">${r.total}</span>
+    </button></li>`).join("");
+  let note;
+  if (found.length === 3) note = `The next three days scoring above ${t} for ${p.name.toLowerCase()}.`;
+  else {
+    const head = found.length === 0 ? `No day scores above ${t} for ${p.name.toLowerCase()} in the next 12 months.`
+      : `Only ${found.length} day${found.length === 1 ? "" : "s"} scores above ${t} for ${p.name.toLowerCase()} in the next 12 months.`;
+    note = `${head} The highest is ${top.total} on ${dateLabel(top.dn)}. Choose a lower score to see more days.`;
+  }
+  $("#hi-note").textContent = note;
+}
+
+function renderMonth() {
+  const first = dateOfDayNum(state.month);
+  const y = first.getFullYear(), m = first.getMonth();
+  const count = new Date(y, m + 1, 0).getDate();
+  const south = state.hemi === "S";
+  const today = todayDn();
+  $("#month-h").textContent = fmtMonth.format(first);
+  let html = "";
+  const fulls = [], news = [];
+  for (let i = 0; i < first.getDay(); i++) html += `<div></div>`;
+  for (let i = 0; i < count; i++) {
+    const dn = state.month + i;
+    const r = scoreDay(dn, state.purpose, state.hemi);
+    const sab = r.sc.onDay;
+    const full = r.mi.event && r.mi.event.type === 2;
+    if (full) fulls.push(fmtEvent.format(r.mi.event.ms));
+    const isNew = r.mi.event && r.mi.event.type === 0;
+    if (isNew) news.push(fmtEvent.format(r.mi.event.ms));
+    const label = `${fmtLong.format(dateOfDayNum(dn))}: ${r.mi.name}${sab ? `, ${sab.name}` : ""}${full ? `, Full Moon at ${fmtTime.format(r.mi.event.ms)}` : ""}${isNew ? `, New Moon at ${fmtTime.format(r.mi.event.ms)}` : ""}, score ${r.total} of 100`;
+    html += `<button type="button" class="cell${dn === state.dn ? " sel" : ""}${dn === today ? " today" : ""}${full ? " full" : ""}${isNew ? " newm" : ""}" data-dn="${dn}" style="--s:${(r.total / 100).toFixed(2)}" aria-label="${label}"${dn === state.dn ? ' aria-pressed="true"' : ""}>
+      ${sab ? '<span class="dot"></span>' : ""}${full ? '<span class="fdot"></span>' : ""}${isNew ? '<span class="ndot"></span>' : ""}<span class="dn">${i + 1}</span>${moonSVG(r.mi.f, 24, south)}<span class="sc">${r.total}</span></button>`;
+  }
+  $("#grid").innerHTML = html;
+  $("#grid-full").textContent = `Full moon: ${fulls.length ? fulls.join(" and ") : "none"}. New moon: ${news.length ? news.join(" and ") : "none"}.`;
+  $("#grid-note").textContent = `Shading shows the ${PURPOSE_BY_ID[state.purpose].name.toLowerCase()} score. A pale dot and glow mark the full moon, a dark dot and outlined disc mark the new moon, and a gold dot marks a sabbat day. Today is underlined.`;
+}
+
+/* Night sky behind the page: stars, a slow star-chart ring with a pentagram, an invented constellation, bare branches. */
+function seeded(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+function buildSky() {
+  const w = window.innerWidth, h = window.innerHeight, m = Math.min(w, h);
+  const R = seeded(1031);
+  const f = (n) => n.toFixed(1);
+  let o = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+
+  const cx = w * 0.9, cy = h * 0.2, r = m * 0.7;
+  o += `<g class="spin" style="transform-origin:${f(cx)}px ${f(cy)}px">`;
+  [1, 0.88, 0.6, 0.34].forEach((k) => { o += `<circle class="ring" cx="${f(cx)}" cy="${f(cy)}" r="${f(r * k)}"/>`; });
+  let ticks = "";
+  for (let a = 0; a < 360; a += 5) {
+    const rad = (a * Math.PI) / 180, r1 = r * (a % 30 === 0 ? 0.9 : 0.95);
+    ticks += `M${f(cx + r * Math.sin(rad))} ${f(cy - r * Math.cos(rad))}L${f(cx + r1 * Math.sin(rad))} ${f(cy - r1 * Math.cos(rad))}`;
+  }
+  o += `<path class="ring-t" d="${ticks}"/>`;
+  const pent = [0, 2, 4, 1, 3, 0].map((i) => {
+    const rad = ((-90 + 72 * i) * Math.PI) / 180;
+    return `${f(cx + r * 0.88 * Math.cos(rad))},${f(cy + r * 0.88 * Math.sin(rad))}`;
+  });
+  o += `<polyline class="ring" points="${pent.join(" ")}"/></g>`;
+
+  o += `<g class="stars">`;
+  const n = Math.min(170, Math.round((w * h) / 8500));
+  for (let i = 0; i < n; i++) {
+    const x = R() * w, y = R() * h, big = R() < 0.1, rad = 0.5 + R() * 1.1, op = (0.25 + R() * 0.65).toFixed(2);
+    if (big) {
+      const s = 2.5 + R() * 2.5;
+      o += `<path class="star tw" style="animation-delay:${f(R() * 4)}s" opacity="${op}" d="M${f(x)} ${f(y - s)}Q${f(x)} ${f(y)} ${f(x + s)} ${f(y)}Q${f(x)} ${f(y)} ${f(x)} ${f(y + s)}Q${f(x)} ${f(y)} ${f(x - s)} ${f(y)}Q${f(x)} ${f(y)} ${f(x)} ${f(y - s)}Z"/>`;
+    } else {
+      o += `<circle class="star" cx="${f(x)}" cy="${f(y)}" r="${rad.toFixed(2)}" opacity="${op}"/>`;
+    }
+  }
+  const C = [[0.07, 0.62], [0.15, 0.55], [0.2, 0.66], [0.29, 0.6], [0.34, 0.7], [0.25, 0.78]].map(([a, b]) => [a * w, b * h]);
+  o += `<polyline class="cline" points="${C.map((p) => f(p[0]) + "," + f(p[1])).join(" ")}"/>`;
+  C.forEach((p) => { o += `<circle class="star" cx="${f(p[0])}" cy="${f(p[1])}" r="1.8" opacity=".9"/>`; });
+  o += `</g>`;
+
+  const twig = (x, y, ang, len, depth, b) => {
+    if (depth <= 0 || len < 3) return;
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    (b[depth] = b[depth] || []).push(`M${f(x)} ${f(y)}L${f(x2)} ${f(y2)}`);
+    twig(x2, y2, ang + 0.25 + R() * 0.45, len * (0.7 + R() * 0.12), depth - 1, b);
+    if (R() < 0.85) twig(x2, y2, ang - 0.25 - R() * 0.45, len * (0.66 + R() * 0.12), depth - 1, b);
+  };
+  const branches = (x, y, ang, len, depth) => {
+    const b = {};
+    twig(x, y, ang, len, depth, b);
+    return Object.keys(b).map((d) => `<path class="twig" stroke-width="${(0.5 + d * 0.35).toFixed(2)}" d="${b[d].join("")}"/>`).join("");
+  };
+  const tl = Math.min(m * 0.17, 120);
+  o += branches(-8, h * 0.96, -0.55, tl, 8) + branches(w + 8, h * 0.9, Math.PI + 0.5, tl * 0.9, 8);
+  return o + `</svg>`;
+}
+let skyW = 0, skyH = 0, skyTimer;
+function sizeSky() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(w - skyW) < 2 && Math.abs(h - skyH) < 140) return;
+  skyW = w; skyH = h;
+  $("#sky").innerHTML = buildSky();
+}
+window.addEventListener("resize", () => { clearTimeout(skyTimer); skyTimer = setTimeout(sizeSky, 150); });
+
+/* Planetary hours for the selected date at the chosen location. */
+const DEFAULT_LOC = { lat: 36.07, lon: -79.79 };
+const loc = { lat: DEFAULT_LOC.lat, lon: DEFAULT_LOC.lon };
+try {
+  const saved = JSON.parse(localStorage.getItem("ca-loc") || "null");
+  if (saved && Math.abs(saved.lat) <= 66 && Math.abs(saved.lon) <= 180) { loc.lat = +saved.lat; loc.lon = +saved.lon; }
+} catch (e) {}
+const dayAbbr = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+const clock = (ms) => { const d = new Date(ms), h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")}${h < 12 ? "a" : "p"}`; };
+
+function renderHours() {
+  $("#lat").value = loc.lat;
+  $("#lon").value = loc.lon;
+  const isDefault = loc.lat === DEFAULT_LOC.lat && loc.lon === DEFAULT_LOC.lon;
+  $("#loc-note").textContent = isDefault
+    ? "Using Greensboro, NC. Enter coordinates for another place in your time zone. Latitude is positive north and longitude is negative west."
+    : "Using your coordinates. Times appear in your device's time zone, so use a place in that zone. Latitude is positive north and longitude is negative west.";
+  const p = PURPOSE_BY_ID[state.purpose];
+  const date = dateOfDayNum(state.dn);
+  $("#hours-range").textContent = `${p.name} · ${fmtShort.format(date)}`;
+  const ph = planetaryHours(state.dn, loc.lat, loc.lon);
+  if (!ph) {
+    ["#hours-top", "#hours-day", "#hours-night"].forEach((s) => { $(s).innerHTML = ""; });
+    $("#hours-sun").textContent = "The sun does not rise and set on this date at this latitude, so planetary hours cannot be worked out here.";
+    $("#hours-note").textContent = "";
+    return;
+  }
+  const { rows, top } = rateHours(ph, state.purpose);
+  const best = new Set(top.map((h) => h.k));
+  const now = Date.now();
+  const stamp = (ms) => { const d = new Date(ms); return fmtTime.format(d) + (d.getDate() !== date.getDate() ? ` (${dayAbbr.format(d)})` : ""); };
+  const range = (h) => `${stamp(h.from)} to ${new Date(h.to).getDate() === new Date(h.from).getDate() ? fmtTime.format(h.to) : stamp(h.to)}`;
+  const mins = (ms) => `${Math.round(ms / 60000)} minutes`;
+
+  $("#hours-sun").textContent = `Sunrise ${fmtTime.format(ph.rise)}, sunset ${fmtTime.format(ph.set)}. Daylight hours run ${mins(ph.dayLen)} and night hours run ${mins(ph.nightLen)}.`;
+  $("#hours-top").innerHTML = top.map((h) => `
+    <li><span class="hr-glyph" aria-hidden="true">${h.planet.glyph}</span>
+      <span><span class="b-date">${h.planet.name} hour, ${range(h)}</span>
+      <span class="b-sub">${h.night ? "Night" : "Daylight"} hour ${h.n} of 12${h.planet.wd === date.getDay() ? ", the planet of the day" : ""}</span></span>
+      <span class="hr-fit">${fitWord(h.fit)}</span></li>`).join("");
+  const cell = (h) => `<div class="hcell${best.has(h.k) ? " best" : ""}${now >= h.from && now < h.to ? " now" : ""}" style="--s:${h.fit.toFixed(2)}" role="img" aria-label="${h.planet.name} hour, ${fmtTime.format(h.from)} to ${fmtTime.format(h.to)}, ${fitWord(h.fit)} fit"><span class="g" aria-hidden="true">${h.planet.glyph}</span><span class="t">${clock(h.from)}</span></div>`;
+  $("#hours-day").innerHTML = rows.slice(0, 12).map(cell).join("");
+  $("#hours-night").innerHTML = rows.slice(12).map(cell).join("");
+  $("#hours-note").textContent = `Darker cells suit ${p.name.toLowerCase()} better, and the three outlined cells are the best. A gold border marks the hour you are in now. Night hours after midnight still belong to this planetary day. Times use your device's time zone.`;
+}
+
+function setLoc() {
+  const la = parseFloat($("#lat").value), lo = parseFloat($("#lon").value);
+  if (Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 66 && Math.abs(lo) <= 180) {
+    loc.lat = la; loc.lon = lo;
+    try { localStorage.setItem("ca-loc", JSON.stringify({ lat: la, lon: lo })); } catch (e) {}
+    renderHours();
+  } else {
+    $("#loc-note").textContent = "Enter a latitude from -66 to 66 and a longitude from -180 to 180.";
+  }
+}
+
+function render(refocus) {
+  $("#date").value = isoOf(state.dn);
+  $("#hmoon-g").innerHTML = moonParts(moonForDay(state.dn).f, 60, 60, 26, state.hemi === "S");
+  renderReading(); renderWheel(); renderBest(); renderHigh(); renderMonth(); renderHours();
+  if (refocus) { const el = document.querySelector(refocus); if (el) el.focus({ preventScroll: true }); }
+}
+
+function pick(dn, fromList, keyboard, refocus) {
+  state.dn = dn;
+  state.month = monthStart(dn);
+  render(refocus);
+  if (fromList && !keyboard) {
+    const el = $("#reading");
+    if (el.getBoundingClientRect().top < 0) {
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }
+  }
+}
+
+$("#date").addEventListener("change", (e) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
+  if (m) pick(dayNumOfDate(new Date(+m[1], +m[2] - 1, +m[3])));
+});
+$("#prev").addEventListener("click", () => pick(state.dn - 1));
+$("#next").addEventListener("click", () => pick(state.dn + 1));
+$("#today").addEventListener("click", () => pick(todayDn()));
+$("#chips").addEventListener("change", (e) => { if (e.target.name === "purpose") { state.purpose = e.target.value; render(); } });
+document.querySelectorAll('input[name="hemi"]').forEach((el) => el.addEventListener("change", (e) => { state.hemi = e.target.value; render(); }));
+$("#best").addEventListener("click", (e) => { const b = e.target.closest("[data-dn]"); if (b) pick(+b.dataset.dn, true, e.detail === 0, `#best [data-dn="${b.dataset.dn}"]`); });
+$("#hi-list").addEventListener("click", (e) => { const b = e.target.closest("[data-dn]"); if (b) pick(+b.dataset.dn, true, e.detail === 0, `#hi-list [data-dn="${b.dataset.dn}"]`); });
+$("#hi-chips").addEventListener("change", (e) => { if (e.target.name === "thresh") { state.thresh = +e.target.value; renderHigh(); } });
+$("#grid").addEventListener("click", (e) => { const b = e.target.closest("[data-dn]"); if (b) pick(+b.dataset.dn, true, e.detail === 0, `#grid [data-dn="${b.dataset.dn}"]`); });
+const shiftMonth = (n) => { const d = dateOfDayNum(state.month); state.month = dayNumOfDate(new Date(d.getFullYear(), d.getMonth() + n, 1)); renderMonth(); };
+$("#mprev").addEventListener("click", () => shiftMonth(-1));
+$("#mnext").addEventListener("click", () => shiftMonth(1));
+
+$("#lat").addEventListener("change", setLoc);
+$("#lon").addEventListener("change", setLoc);
+
+sizeSky();
+renderChips();
+render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }</script>
+</body>
+</html>
